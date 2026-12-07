@@ -177,40 +177,6 @@ internal class IterEither<L, R>(
         return null
     }
 
-    /**
-     * Computes the length of the iterator by consuming all remaining elements.
-     */
-    public fun len(): Int = count()
-
-    /**
-     * Returns the next element from the back.
-     */
-    public fun nextBack(): Either<L, R>? = next()
-
-    /**
-     * Returns the [n]-th element from the back.
-     */
-    public fun nthBack(n: Int): Either<L, R>? = nth(n)
-
-    /**
-     * Folds from the right side.
-     */
-    public fun <Acc> rfold(initial: Acc, operation: (Acc, Either<L, R>) -> Acc): Acc =
-        fold(initial, operation)
-
-    /**
-     * Finds from the right side.
-     */
-    public fun rfind(predicate: (Either<L, R>) -> Boolean): Either<L, R>? =
-        find(predicate)
-
-    /**
-     * Extends this iterator with elements from an iterable.
-     */
-    public fun extend(elements: Iterable<Either<L, R>>) {
-        val iterator = elements.iterator()
-        while (iterator.hasNext()) {
-            iterator.next()
-        }
-    }
+    // Upstream DoubleEndedIterator, ExactSizeIterator, and Extend impls on IterEither
+    // are omitted because Kotlin's Iterator<T> is single-ended, unsized, and non-extendable.
 }
