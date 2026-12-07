@@ -14,7 +14,7 @@ serdeTest = "0.1.2"
 serdeJson = "0.2.0"
 
 androidxTestRunner = "1.7.0"
-rustLang = "0.3.2"
+rustLang = "0.3.5"
 
 [plugins]
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
@@ -42,9 +42,7 @@ rust-lang-kotlin = { module = "io.github.kotlinmania:rust-lang-kotlin", version.
 
 [bundles]
 either-commonMain = [
-  "kotlinx-coroutines-core",
-  "kotlinx-datetime",
-  "collections-immutable",
+  "rust-lang-kotlin",
 ]
 either-commonMainApi = [
   "serde-kotlin",

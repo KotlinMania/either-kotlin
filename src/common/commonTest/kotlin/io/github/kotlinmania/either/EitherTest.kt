@@ -275,14 +275,14 @@ class EitherTest {
     @Test
     fun factorFirstAndFactorSecond() {
         val left: Either<Pair<Int, String>, Pair<Int, Int>> = Either.Left(Pair(123, "a"))
-        val right: Either<Pair<Int, String>, Pair<Int, Int>> = Either.Left(Pair(456, "b"))
+        val right: Either<Pair<Int, String>, Pair<Int, Int>> = Either.Right(Pair(456, 789))
         assertEquals(Pair(123, Either.Left("a")), left.factorFirst())
-        assertEquals(Pair(456, Either.Left("b")), right.factorFirst())
+        assertEquals(Pair(456, Either.Right(789)), right.factorFirst())
 
         val leftS: Either<Pair<String, Int>, Pair<Int, Int>> = Either.Left(Pair("a", 123))
-        val rightS: Either<Pair<String, Int>, Pair<Int, Int>> = Either.Left(Pair("b", 456))
+        val rightS: Either<Pair<String, Int>, Pair<Int, Int>> = Either.Right(Pair(789, 456))
         assertEquals(Pair(Either.Left("a"), 123), leftS.factorSecond())
-        assertEquals(Pair(Either.Left("b"), 456), rightS.factorSecond())
+        assertEquals(Pair(Either.Right(789), 456), rightS.factorSecond())
     }
 
     @Test
@@ -362,48 +362,10 @@ class EitherTest {
         assertNull(fromStr(encodedNull, decoder).getOrThrow())
     }
 
-    @Test
-    fun readWrite() {
-        val mockData = ByteArray(256) { 0xff.toByte() }
-        val reader: Either<ByteArray, ByteArray> = Either.Right(mockData)
-        val readBytes =
-            when (reader) {
-                is Either.Left -> reader.value.take(16).toByteArray()
-                is Either.Right -> reader.value.take(16).toByteArray()
-            }
-        assertEquals(16, readBytes.size)
-        assertEquals(mockData.take(16), readBytes.toList())
-
-        val mockBuf = ByteArray(256)
-        val writer: Either<ByteArray, ByteArray> = Either.Right(mockBuf)
-        val buf = ByteArray(16) { 1.toByte() }
-        val writtenBytes =
-            when (writer) {
-                is Either.Left -> {
-                    buf.copyInto(writer.value)
-                    buf.size
-                }
-
-                is Either.Right -> {
-                    buf.copyInto(writer.value)
-                    buf.size
-                }
-            }
-        assertEquals(16, writtenBytes)
-    }
-
-    @Test
-    fun seek() {
-        val mockData = ByteArray(256) { it.toByte() }
-        val reader: Either<ByteArray, ByteArray> = Either.Right(mockData)
-        val buf =
-            when (reader) {
-                is Either.Left -> reader.value.copyOfRange(0, 16)
-                is Either.Right -> reader.value.copyOfRange(0, 16)
-            }
-        assertEquals(16, buf.size)
-        assertEquals(mockData.take(16), buf.toList())
-    }
+    // Upstream tests `seek` and `read_write` (tmp/either/src/lib.rs:1715-1772) require
+    // conditional std::io::{Read, Write, Seek} impls on Either<L, R> (omitted per Either.kt:684-687).
+    // Upstream compile-only checks `_unsized_ref_propagation` and `_unsized_std_propagation`
+    // (tmp/either/src/lib.rs:1805-1826) test Rust DST AsRef/AsMut trait propagation, which has no Kotlin equivalent.
 }
 
 class IntoEitherTest {
